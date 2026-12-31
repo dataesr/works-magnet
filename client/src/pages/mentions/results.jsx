@@ -192,12 +192,14 @@ export default function MentionsResults() {
     return {};
   });
 
-  const transformCsv = (items) => items.map((item) => {
+  const formatCsvItem = (item, correction) => {
+    const context = correction?.mention_context ?? item.mention_context;
     const formattedItem = {
       ...item,
-      mention_context_created: item.mention_context.created,
-      mention_context_shared: item.mention_context.shared,
-      mention_context_used: item.mention_context.used,
+      type: correction?.type ?? item.type,
+      mention_context_created: context.created,
+      mention_context_shared: context.shared,
+      mention_context_used: context.used,
       mention_context_original_created: item.mention_context_original.created,
       mention_context_original_shared: item.mention_context_original.shared,
       mention_context_original_used: item.mention_context_original.used,
@@ -209,7 +211,12 @@ export default function MentionsResults() {
     delete formattedItem.mention_context_original;
     delete formattedItem[_type];
     return formattedItem;
-  });
+  };
+
+  const transformCsv = (items) => {
+    const corrections = new Map(mentionsWithCorrection.map((mention) => [mention.id, mention]));
+    return items.map((item) => formatCsvItem(item, corrections.get(item.id)));
+  };
 
   useEffect(() => {
     if (data && data.mentions && data.mentions.length > 0) {
